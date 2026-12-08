@@ -1,0 +1,80 @@
+# Day 07-Automatting Cloud Infrastructure with Terraform & Ansible
+# Ansible -Setup Nginx with Custom config
+- name: Setup Nginx with Custom  Config
+  hosts: all
+  become: yes
+  tasks:
+    - name: Install nginx
+      yum:
+       name: nginx
+       state: present
+    - name: Copy custom ngnix.config
+      copy:
+        src: ngnix.config
+        dest: /etc/nginx/ngnix.conf
+    - name: start ngnix service
+      service:
+        name: ngnix
+        state:started
+        enabled: yes
+ # Terraform -Provision Ec2 with IAM Role
+resources "aws_iam_role" "ec2_role" {
+    name = "abdulkalam_ec2_role"
+    assume_role_policy =jsonencode({
+        Version="2012-10-17"
+        Statement=[
+            {
+             Action= "sts:AssumeRole"
+             Effect= "Allow"
+             Principle={
+                Service="ec2.amazonaws.com"
+             }
+            },
+        ]
+    })
+}
+ resource "aws_instance" "abdul_ec2"{
+    ami            ="ami-0b220303037364"
+    instance_type  ="t2.medium"
+    iam_instance_profile=aws_iam_role.ec2_role.name
+    tags={
+        Name="abdul-EC2"
+    }
+ }
+🔹 Kubernetes — ConfigMap and Secret Management
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: abdul-config
+data:
+  app.properties|
+    key=value
+
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: abdul-secret
+type: Opaque
+data:
+  password: bfbjdbkkdfbdfkdbf
+ 🔹 Shell Script — Archive Logs
+ #!/bin/bash
+ tar -czf /var/log/archived_logs.tar.gz /var/log/*.log
+
+
+# Docker java Application
+# JavaScript
+class   Hello{
+    public static void main(String []args){
+        System.out.println("Hello pathnex");
+    }
+}
+
+
+# Docker file
+FROM openjdk:17
+WORKDIR /opt/abdul/java-app
+COPY Hello.java /opt/abdul/java-app
+RUN javac /opt/abdul/java-app/Hello.java
+CMD ["java", "-cp","/opt/abdul/java-app", "Hello"]
