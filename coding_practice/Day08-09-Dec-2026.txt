@@ -1,0 +1,95 @@
+Day 09 - Docker Integration with Jenkins & GitLab
+# Ansible -Setup Docker Container for Nginx 
+- name: Setup Docker Container for Nginx
+  hosts: all
+  become: yes
+  tasks:
+    - name: Pull Nginx image
+      docker_image:
+        name: nginx
+        source: pull
+    - name: Run Nginx container
+      docker_container:
+        name: ngnix-container
+        image: ngnix
+        state: started
+        published_ports:
+          - "8080:80"
+# Terraform -EC2 with Auto Scaling Group
+resource "aws_launch_configuration" "example" {
+    name = "example-config"
+    launch_id="ami-0abbcgswo883237398"
+    instance_type="t3.medium"
+}
+
+resource "aws_autoscaling_group" "example"{
+    desired_capacity   = 2
+    max_size           =3
+    min_size           =1
+    vpc_zone_identifier =["subnet-1235464784"]
+    launch_configuration= aws_launch_configuration.example.id
+}
+# Kubernetes -Horizontal Pod Autoscaler (HPA)
+apiVersion: app/v1
+kind: deployment
+metadata:
+  name: abdul-deployment
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: abdul-app
+  template:
+    metadata:
+      labels:
+        app: abdul-app
+    spec:
+      containers:
+        -name: ngnix
+         image: nginx
+         ports:
+           - containerPort: 80
+
+
+---
+
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: abdul-hpa
+spec:
+  scaleTargetRef:
+    apiVersion: app/v1
+    kind: deployment
+    name:abdul-deployment
+  minReplicas: 1
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 50
+# Jenkinsfile -Deploy to Kubernetes
+pipeline{
+    agent any
+    stages{
+        stage('Deploy to Kubernetes'){
+            setps{
+                script{
+                    sh 'kubectl apply -f deployment.yaml'
+                }
+            }
+        }
+    }
+}
+# GitLab CI/CD -Deploy to Kubernetes
+stages:
+  -deploy
+
+deploy:
+  stage: deploy
+  script:
+    - kubectl apply -f kubernetes/deployment.yaml
+
+# Docker
+#Environment Variables
+FROM ubuntu:22.04
+ENV INSTITUTE=abdul
+ENV COURSE=DevOps
+CMD echo "$INSTITUTE -$COURSE"
